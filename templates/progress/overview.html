@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}My Progress - Django Learning Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto" x-data="{ notStarted: {{ total_modules }} - {{ completed }} - {{ in_progress }} }">
+
+    <!-- Hero Section -->
+    <section class="mb-10" aria-label="Progress summary">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
+            <div>
+                <h1 class="text-3xl font-bold">My Learning Progress</h1>
+                <p class="text-gray-400 mt-1">Welcome back, {{ request.user.get_full_name|default:request.user.username }}. Keep up the great work!</p>
+            </div>
+            <a href="{% url 'core:home' %}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Browse Modules
+            </a>
+        </div>
+    </section>
+
+    <!-- Overall Progress Bar -->
+    <section class="bg-gray-800 rounded-xl p-6 mb-8" aria-label="Overall completion">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+            <h2 class="text-lg font-semibold">Overall Completion</h2>
+            <span class="text-2xl font-bold
+                {% if completion_percentage < 25 %}text-red-400
+                {% elif completion_percentage < 50 %}text-yellow-400
+                {% elif completion_percentage < 75 %}text-blue-400
+                {% else %}text-green-400{% endif %}"
+                aria-hidden="true">
+                {{ completion_percentage }}%
+            </span>
+        </div>
+        <div class="w-full h-4 bg-gray-700 rounded-full overflow-hidden"
+             role="progressbar"
+             aria-valuenow="{{ completion_percentage }}"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-label="Overall learning progress: {{ completion_percentage }}% complete">
+            <div class="h-full rounded-full transition-all duration-700 ease-out
+                {% if completion_percentage < 25 %}bg-red-500
+                {% elif completion_percentage < 50 %}bg-yellow-500
+                {% elif completion_percentage < 75 %}bg-blue-500
+                {% else %}bg-green-500{% endif %}"
+                 style="width: {{ completion_percentage }}%">
+            </div>
+        </div>
+        <p class="text-sm text-gray-400 mt-3">
+            {{ completed }} of {{ total_modules }} module{{ total_modules|pluralize }} completed
+        </p>
+    </section>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10" aria-label="Progress statistics">
+
+        <!-- Completed Modules -->
+        <div class="bg-gray-800 rounded-xl p-5 hover-lift">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center" aria-hidden="true">
+                    <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-medium text-gray-400">Completed</h3>
+            </div>
+            <p class="text-3xl font-bold text-green-400">{{ completed }}</p>
+            <p class="text-xs text-gray-500 mt-1">module{{ completed|pluralize }}</p>
+        </div>
+
+        <!-- In-Progress Modules -->
+        <div class="bg-gray-800 rounded-xl p-5 hover-lift">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center" aria-hidden="true">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-medium text-gray-400">In Progress</h3>
+            </div>
+            <p class="text-3xl font-bold text-blue-400">{{ in_progress }}</p>
+            <p class="text-xs text-gray-500 mt-1">module{{ in_progress|pluralize }}</p>
+        </div>
+
+        <!-- Not Started Modules -->
+        <div class="bg-gray-800 rounded-xl p-5 hover-lift">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-lg bg-gray-600/30 flex items-center justify-center" aria-hidden="true">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-medium text-gray-400">Not Started</h3>
+            </div>
+            <p class="text-3xl font-bold text-gray-400" x-text="notStarted"></p>
+            <p class="text-xs text-gray-500 mt-1">module<span x-show="notStarted !== 1">s</span></p>
+        </div>
+
+        <!-- Total Time Spent -->
+        <div class="bg-gray-800 rounded-xl p-5 hover-lift">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center" aria-hidden="true">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-medium text-gray-400">Time Spent</h3>
+            </div>
+            <p class="text-3xl font-bold text-purple-400">
+                {% if total_time_minutes >= 60 %}
+                    {{ total_time_minutes|floatformat:"0" }}
+                {% else %}
+                    {{ total_time_minutes }}
+                {% endif %}
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                {% if total_time_minutes >= 60 %}
+                    minute{{ total_time_minutes|pluralize }}
+                {% else %}
+                    minute{{ total_time_minutes|pluralize }}
+                {% endif %}
+            </p>
+        </div>
+    </section>
+
+    <!-- Recent Activity Timeline -->
+    <section class="bg-gray-800 rounded-xl p-6" aria-label="Recent activity">
+        <h2 class="text-lg font-semibold mb-6">Recent Activity</h2>
+
+        {% if recent_activity %}
+        <ol class="relative border-l-2 border-gray-700 ml-3 space-y-6" aria-label="Activity timeline">
+            {% for activity in recent_activity %}
+            <li class="ml-6">
+                <!-- Timeline dot -->
+                <span class="absolute -left-[9px] flex items-center justify-center w-4 h-4 rounded-full ring-4 ring-gray-800
+                    {% if activity.type == 'module_completed' %}bg-green-500
+                    {% elif activity.type == 'module_started' %}bg-blue-500
+                    {% elif activity.type == 'code_executed' %}bg-yellow-500
+                    {% else %}bg-gray-500{% endif %}"
+                    aria-hidden="true">
+                </span>
+
+                <div class="bg-gray-900/50 rounded-lg p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <!-- Activity icon -->
+                            {% if activity.type == 'module_completed' %}
+                            <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-sm">
+                                Completed
+                                {% if activity.module_slug %}
+                                <a href="{% url 'modules:detail' activity.module_slug %}" class="text-green-400 hover:text-green-300 font-medium transition-colors">{{ activity.module }}</a>
+                                {% else %}
+                                <span class="text-green-400 font-medium">{{ activity.module|default:"a module" }}</span>
+                                {% endif %}
+                            </span>
+                            {% elif activity.type == 'module_started' %}
+                            <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-sm">
+                                Started
+                                {% if activity.module_slug %}
+                                <a href="{% url 'modules:detail' activity.module_slug %}" class="text-blue-400 hover:text-blue-300 font-medium transition-colors">{{ activity.module }}</a>
+                                {% else %}
+                                <span class="text-blue-400 font-medium">{{ activity.module|default:"a module" }}</span>
+                                {% endif %}
+                            </span>
+                            {% elif activity.type == 'code_executed' %}
+                            <svg class="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                            </svg>
+                            <span class="text-sm">
+                                Executed code in
+                                {% if activity.module_slug %}
+                                <a href="{% url 'modules:detail' activity.module_slug %}" class="text-yellow-400 hover:text-yellow-300 font-medium transition-colors">{{ activity.module }}</a>
+                                {% else %}
+                                <span class="text-yellow-400 font-medium">{{ activity.module|default:"a module" }}</span>
+                                {% endif %}
+                            </span>
+                            {% else %}
+                            <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-sm">
+                                {{ activity.type|title }}
+                                {% if activity.module %}
+                                — <span class="text-gray-300 font-medium">{{ activity.module }}</span>
+                                {% endif %}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <time class="text-xs text-gray-500 flex-shrink-0" datetime="{{ activity.timestamp }}">
+                            {{ activity.timestamp }}
+                        </time>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        <!-- View Full Timeline link -->
+        <div class="mt-6 text-center">
+            <a href="{% url 'progress:history' %}"
+               class="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-3 py-2">
+                View Full Timeline
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        {% else %}
+        <!-- Empty state -->
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-gray-400 font-medium">No activity yet</p>
+            <p class="text-gray-500 text-sm mt-1">Start a module to see your learning activity here.</p>
+            <a href="{% url 'core:home' %}"
+               class="inline-block mt-4 px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Explore Modules
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

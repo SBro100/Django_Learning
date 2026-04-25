@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ module.title }} - Django Learning Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Back link -->
+    <a href="{% url 'core:home' %}" class="text-gray-400 hover:text-white text-sm mb-6 inline-flex items-center gap-1 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to modules
+    </a>
+
+    <!-- Module Header -->
+    <header class="mb-8">
+        <div class="flex flex-wrap items-center gap-3 mb-3">
+            <!-- Difficulty badge -->
+            {% include 'components/difficulty_badge.html' with difficulty=module.difficulty label=module.get_difficulty_display %}
+            <!-- Category -->
+            <span class="px-3 py-1 rounded-full text-sm bg-gray-700 text-gray-300">
+                {{ module.category.name }}
+            </span>
+            <!-- Progress indicator for authenticated users -->
+            {% if user_progress %}
+            <span class="px-3 py-1 rounded-full text-sm font-medium
+                {% if user_progress.status == 'completed' %}bg-green-500/20 text-green-400
+                {% elif user_progress.status == 'in_progress' %}bg-blue-500/20 text-blue-400
+                {% else %}bg-gray-700 text-gray-400{% endif %}"
+                  role="status" aria-label="Progress: {{ user_progress.get_status_display }}">
+                {% if user_progress.status == 'completed' %}
+                <svg class="w-4 h-4 inline -mt-0.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                {% endif %}
+                {{ user_progress.get_status_display }}
+            </span>
+            {% endif %}
+        </div>
+
+        <h1 class="text-3xl font-bold">{{ module.title }}</h1>
+        <p class="text-gray-400 mt-2 leading-relaxed">{{ module.description }}</p>
+
+        <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+            <span class="flex items-center gap-1" aria-label="Estimated time: {{ module.estimated_time }} minutes">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {{ module.estimated_time }} min
+            </span>
+            <span>{{ contents|length }} section{{ contents|length|pluralize }}</span>
+        </div>
+    </header>
+
+    <!-- Prerequisites -->
+    {% if prerequisites %}
+    <div class="mb-8 bg-gray-800 rounded-lg p-4 border border-gray-700">
+        <h2 class="text-sm font-semibold text-gray-300 mb-2">Prerequisites</h2>
+        <div class="flex flex-wrap gap-2">
+            {% for prereq in prerequisites %}
+            <a href="{% url 'modules:detail' prereq.slug %}"
+               class="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white rounded-full text-sm transition-colors">
+                {{ prereq.title }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Table of Contents -->
+    {% if contents %}
+    <nav class="mb-8 bg-gray-800 rounded-lg p-5 border border-gray-700" aria-label="Table of contents">
+        <h2 class="text-sm font-semibold text-gray-300 mb-3">Contents</h2>
+        <ol class="space-y-1">
+            {% for content in contents %}
+            <li>
+                <a href="#section-{{ forloop.counter }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">
+                    <span class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-gray-700 text-gray-400 text-xs font-mono">
+                        {{ forloop.counter }}
+                    </span>
+                    {{ content.title }}
+                    {% if content.content_type == 'code_example' %}
+                    <span class="ml-auto px-1.5 py-0.5 text-xs rounded bg-purple-500/20 text-purple-400">Code</span>
+                    {% elif content.content_type == 'demo' %}
+                    <span class="ml-auto px-1.5 py-0.5 text-xs rounded bg-cyan-500/20 text-cyan-400">Demo</span>
+                    {% elif content.content_type == 'quiz' %}
+                    <span class="ml-auto px-1.5 py-0.5 text-xs rounded bg-yellow-500/20 text-yellow-400">Quiz</span>
+                    {% endif %}
+                </a>
+            </li>
+            {% endfor %}
+        </ol>
+    </nav>
+    {% endif %}
+
+    <!-- Content Sections -->
+    {% for content in contents %}
+    {% include 'components/content_section.html' with section=content section_number=forloop.counter %}
+    {% empty %}
+    <div class="text-center py-16 text-gray-500">
+        <svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <p class="text-lg font-medium">Content coming soon</p>
+        <p class="text-sm mt-1">This module is being prepared.</p>
+    </div>
+    {% endfor %}
+
+    <!-- Mark as Complete / Completion Status -->
+    {% if user.is_authenticated and user_progress %}
+    <div class="mt-8 mb-8 bg-gray-800 rounded-lg p-6 border border-gray-700 text-center"
+         x-data="{ completed: {{ user_progress.status|yesno:'true,false,false' }}, submitting: false }"
+         x-init="completed = '{{ user_progress.status }}' === 'completed'"
+         aria-live="polite">
+        <template x-if="completed">
+            <div>
+                <div class="flex items-center justify-center gap-3">
+                    <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-green-400 text-lg font-semibold">Module Completed</span>
+                </div>
+                {% if user_progress.completed_at %}
+                <p class="text-gray-500 text-sm mt-2">
+                    Completed on {{ user_progress.completed_at|date:"N j, Y" }}
+                </p>
+                {% endif %}
+            </div>
+        </template>
+        <template x-if="!completed">
+            <div>
+                <p class="text-gray-400 mb-4">Finished reading? Mark this module as complete.</p>
+                <button @click="
+                    submitting = true;
+                    fetch('{% url 'modules:complete' module.slug %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': document.querySelector('meta[name=csrf-token]').content,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                        },
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            completed = true;
+                            if (data.badges_earned) {
+                                data.badges_earned.forEach(b => showBadgeNotification(b));
+                            }
+                        }
+                    })
+                    .catch((err) => {
+                        const msg = err.name === 'TypeError' ? 'Network error — please try again.' : err.message;
+                        window.dispatchEvent(new CustomEvent('show-toast', { detail: { msg: msg, type: 'error' } }));
+                    })
+                    .finally(() => { submitting = false; });
+                "
+                :disabled="submitting"
+                class="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg
+                       transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-800
+                       disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-5 h-5 inline -mt-0.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span x-text="submitting ? 'Completing...' : 'Mark as Complete'"></span>
+                </button>
+            </div>
+        </template>
+    </div>
+    {% endif %}
+
+    <!-- Next / Previous Module Navigation -->
+    {% if previous_module or next_module %}
+    <nav class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Module navigation">
+        {% if previous_module %}
+        <a href="{% url 'modules:detail' previous_module.slug %}"
+           class="flex items-center gap-3 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg p-4 transition-colors group">
+            <svg class="w-5 h-5 text-gray-500 group-hover:text-white transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <div>
+                <span class="text-xs text-gray-500 block">Previous</span>
+                <span class="text-sm text-gray-300 group-hover:text-white transition-colors">{{ previous_module.title }}</span>
+            </div>
+        </a>
+        {% else %}
+        <div></div>
+        {% endif %}
+
+        {% if next_module %}
+        <a href="{% url 'modules:detail' next_module.slug %}"
+           class="flex items-center justify-end gap-3 bg-gray-800 hover:bg-gray-750 border border-gray-700 rounded-lg p-4 transition-colors group text-right">
+            <div>
+                <span class="text-xs text-gray-500 block">Next</span>
+                <span class="text-sm text-gray-300 group-hover:text-white transition-colors">{{ next_module.title }}</span>
+            </div>
+            <svg class="w-5 h-5 text-gray-500 group-hover:text-white transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

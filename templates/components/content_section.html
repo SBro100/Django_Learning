@@ -1,0 +1,75 @@
+{% comment %}
+Content section component — renders differently based on content_type.
+Usage: {% include 'components/content_section.html' with section=content section_number=forloop.counter %}
+{% endcomment %}
+<section id="section-{{ section_number }}" class="mb-8 bg-gray-800 rounded-lg p-6 scroll-mt-24"
+         aria-labelledby="section-heading-{{ section_number }}">
+    <!-- Section heading with number -->
+    <h2 id="section-heading-{{ section_number }}" class="text-xl font-bold mb-4 flex items-center gap-3">
+        <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-blue-600/20 text-blue-400 text-sm font-mono">
+            {{ section_number }}
+        </span>
+        {{ section.title }}
+        {% if section.content_type == 'code_example' %}
+        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-purple-500/20 text-purple-400">Code</span>
+        {% elif section.content_type == 'demo' %}
+        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-cyan-500/20 text-cyan-400">Demo</span>
+        {% elif section.content_type == 'quiz' %}
+        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-yellow-500/20 text-yellow-400">Quiz</span>
+        {% endif %}
+    </h2>
+
+    {% if section.content_type == 'explanation' %}
+    <!-- Explanation: prose text -->
+    <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed">
+        {{ section.content|linebreaks }}
+    </div>
+
+    {% elif section.content_type == 'code_example' %}
+    <!-- Code Example: explanation text + highlighted code block -->
+    {% if section.content %}
+    <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed mb-4">
+        {{ section.content|linebreaks }}
+    </div>
+    {% endif %}
+    {% if section.code_snippet %}
+    {% include 'components/code_example.html' with code=section.code_snippet %}
+    {% endif %}
+
+    {% elif section.content_type == 'demo' %}
+    <!-- Demo: explanation + interactive code editor -->
+    <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed mb-4">
+        {{ section.content|linebreaks }}
+    </div>
+    {% if section.code_snippet %}
+    <div class="mt-4">
+        {% include 'components/code_editor.html' with initial_code=section.code_snippet %}
+    </div>
+    {% else %}
+    <div class="mt-4 border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
+        <svg class="w-12 h-12 mx-auto text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-gray-400 font-medium">Interactive Demo</p>
+        <p class="text-gray-500 text-sm mt-1">No code snippet available for this demo yet.</p>
+    </div>
+    {% endif %}
+
+    {% elif section.content_type == 'quiz' %}
+    <!-- Quiz: explanation + placeholder for quiz functionality -->
+    <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed mb-4">
+        {{ section.content|linebreaks }}
+    </div>
+    <div class="mt-4 border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
+        <svg class="w-12 h-12 mx-auto text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-gray-400 font-medium">Quiz</p>
+        <p class="text-gray-500 text-sm mt-1">Coming soon — test your knowledge in a future update.</p>
+    </div>
+    {% endif %}
+</section>

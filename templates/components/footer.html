@@ -1,0 +1,70 @@
+<footer class="bg-gray-800 border-t border-gray-700 mt-auto" role="contentinfo" aria-label="Site footer">
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- About Section -->
+            <div>
+                <h2 class="text-white text-lg font-semibold mb-3">Django Learning Dashboard</h2>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    An interactive platform for learning Django through hands-on modules.
+                    From models to async views, explore every concept with live demos and code examples.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <nav aria-label="Footer navigation">
+                <h2 class="text-white text-lg font-semibold mb-3">Quick Links</h2>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                        <a href="{% url 'core:home' %}" class="text-gray-400 hover:text-white transition-colors">
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'core:home' %}" class="text-gray-400 hover:text-white transition-colors">
+                            All Modules
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'progress:overview' %}" class="text-gray-400 hover:text-white transition-colors">
+                            Progress
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'api-explorer' %}" class="text-gray-400 hover:text-white transition-colors">
+                            API Explorer
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Difficulty Levels -->
+            <div>
+                <h2 class="text-white text-lg font-semibold mb-3">Explore by Level</h2>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                        <a href="{% url 'core:home' %}?difficulty=beginner" class="text-green-400 hover:text-green-300 transition-colors">
+                            Beginner
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'core:home' %}?difficulty=intermediate" class="text-yellow-400 hover:text-yellow-300 transition-colors">
+                            Intermediate
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'core:home' %}?difficulty=advanced" class="text-red-400 hover:text-red-300 transition-colors">
+                            Advanced
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+            <p class="text-gray-500 text-sm">
+                Django Learning Dashboard &mdash; Learn Django by doing.
+            </p>
+        </div>
+    </div>
+</footer>

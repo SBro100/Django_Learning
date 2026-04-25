@@ -1,0 +1,42 @@
+{% comment %}
+Reusable module card component.
+Usage: {% include 'components/module_card.html' with module=module %}
+{% endcomment %}
+<article class="bg-gray-800 rounded-lg p-6 hover:bg-gray-750 transition-colors group hover-lift"
+         aria-label="Module: {{ module.title }}">
+    <a href="{% url 'modules:detail' module.slug %}"
+       class="block focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900 rounded-lg -m-6 p-6">
+        <!-- Difficulty Badge -->
+        {% include 'components/difficulty_badge.html' with difficulty=module.difficulty label=module.get_difficulty_display %}
+
+        <!-- Title -->
+        <h3 class="text-xl font-bold mt-3 text-white group-hover:text-blue-400 transition-colors">
+            {{ module.title }}
+        </h3>
+
+        <!-- Description (truncated) -->
+        <p class="text-gray-400 mt-2 line-clamp-2">
+            {{ module.description|truncatewords:20 }}
+        </p>
+
+        <!-- Meta: estimated time and category -->
+        <div class="flex items-center gap-4 mt-4 text-sm text-gray-500">
+            <span class="flex items-center gap-1" aria-label="Estimated time: {{ module.estimated_time }} minutes">
+                <!-- Clock icon -->
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {{ module.estimated_time }} min
+            </span>
+            <span class="flex items-center gap-1" aria-label="Category: {{ module.category.name }}">
+                <!-- Tag icon -->
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+                {{ module.category.name }}
+            </span>
+        </div>
+    </a>
+</article>

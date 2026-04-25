@@ -1,0 +1,59 @@
+{% comment %}
+Badge display component showing an achievement badge.
+Usage: {% include 'components/badge_display.html' with badge=badge earned=True earned_at=date %}
+
+Badge model fields: name, slug, description, icon, badge_type, criteria, points
+Supports earned (full color) vs unearned (grayed out) states.
+{% endcomment %}
+<div class="relative group flex flex-col items-center text-center p-4 rounded-lg transition-colors
+            {% if earned %}bg-gray-800 hover:bg-gray-750{% else %}bg-gray-800/50{% endif %}"
+     role="img"
+     aria-label="{% if earned %}Earned badge: {{ badge.name }}{% else %}Unearned badge: {{ badge.name }}{% endif %}">
+
+    <!-- Badge Icon -->
+    <div class="w-16 h-16 flex items-center justify-center rounded-full mb-3 text-2xl
+                {% if earned %}bg-yellow-500/20 ring-2 ring-yellow-500/40{% else %}bg-gray-700 ring-2 ring-gray-600 opacity-50{% endif %}">
+        {% if badge.icon %}
+        <span {% if not earned %}class="grayscale opacity-60"{% endif %}>{{ badge.icon }}</span>
+        {% else %}
+        <!-- Default trophy icon -->
+        <svg class="w-8 h-8 {% if earned %}text-yellow-400{% else %}text-gray-500{% endif %}"
+             fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M5 3h14l-1.405 8.426A5 5 0 0112.63 16h-.26a5 5 0 01-4.965-4.574L6 3zM12 16v3m-4 0h8"/>
+        </svg>
+        {% endif %}
+    </div>
+
+    <!-- Badge Name -->
+    <h3 class="text-sm font-semibold {% if earned %}text-white{% else %}text-gray-500{% endif %}">
+        {{ badge.name }}
+    </h3>
+
+    <!-- Points -->
+    {% if badge.points %}
+    <span class="text-xs mt-0.5 {% if earned %}text-yellow-400{% else %}text-gray-600{% endif %}">
+        {{ badge.points }} pts
+    </span>
+    {% endif %}
+
+    <!-- Earned Date -->
+    {% if earned and earned_at %}
+    <span class="text-xs text-gray-500 mt-1">
+        Earned {{ earned_at|date:"N j, Y" }}
+    </span>
+    {% elif not earned %}
+    <span class="text-xs text-gray-600 mt-1">Not yet earned</span>
+    {% endif %}
+
+    <!-- Hover Tooltip with Description -->
+    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-950 border border-gray-700
+                rounded-lg text-xs text-gray-300 w-48 text-center opacity-0 group-hover:opacity-100
+                transition-opacity pointer-events-none z-10 shadow-lg"
+         role="tooltip">
+        {{ badge.description }}
+        <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
+            <div class="border-4 border-transparent border-t-gray-950"></div>
+        </div>
+    </div>
+</div>

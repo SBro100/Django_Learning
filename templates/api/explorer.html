@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}API Explorer - Django Learning Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto" x-data="apiExplorer()">
+
+    <!-- Header -->
+    <section class="mb-10" aria-label="API Explorer header">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-3xl font-bold">API Explorer</h1>
+                <p class="text-gray-400 mt-1">
+                    The Django Learning Dashboard exposes a RESTful API powered by Django REST Framework.
+                    Browse the available endpoints below or try them out directly.
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'swagger-ui' %}"
+                   class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
+                   target="_blank" rel="noopener noreferrer">
+                    📘 Swagger UI
+                </a>
+                <a href="{% url 'redoc' %}"
+                   class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   target="_blank" rel="noopener noreferrer">
+                    📕 ReDoc
+                </a>
+            </div>
+        </div>
+
+        <!-- Base URL info -->
+        <div class="bg-gray-800 rounded-xl p-5">
+            <p class="text-sm text-gray-400 mb-1">Base URL</p>
+            <code class="text-green-400 text-lg font-mono">/api/v1/</code>
+            <p class="text-xs text-gray-500 mt-2">
+                All endpoints are prefixed with <code class="text-gray-400">/api/v1/</code>.
+                Authentication uses session-based auth or token-based auth via the
+                <code class="text-gray-400">Authorization: Token &lt;key&gt;</code> header.
+            </p>
+        </div>
+    </section>
+
+    <!-- Endpoint Cards -->
+    <section class="mb-10" aria-label="API endpoints">
+        <h2 class="text-xl font-semibold mb-4">Available Endpoints</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            <!-- Modules -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-blue-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Modules</h3>
+                    <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">Public</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">List and retrieve learning modules with filtering and search.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/modules/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/modules/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Categories -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-blue-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Categories</h3>
+                    <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">Public</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Browse module categories.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/categories/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/categories/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Progress -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-yellow-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Progress</h3>
+                    <span class="text-xs px-2 py-1 bg-yellow-600/20 text-yellow-400 rounded-full">Auth Required</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Track learning progress. Full CRUD for authenticated users.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/progress/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                    <span class="text-xs px-2 py-0.5 bg-green-600/20 text-green-300 rounded">POST</span>
+                    <span class="text-xs px-2 py-0.5 bg-yellow-600/20 text-yellow-300 rounded">PUT</span>
+                    <span class="text-xs px-2 py-0.5 bg-red-600/20 text-red-300 rounded">DELETE</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/progress/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Activity -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-yellow-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Activity</h3>
+                    <span class="text-xs px-2 py-1 bg-yellow-600/20 text-yellow-400 rounded-full">Auth Required</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">View activity logs for the authenticated user.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/activity/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/activity/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Badges -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-blue-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Badges</h3>
+                    <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">Public</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Browse all available badges and their criteria.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/badges/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/badges/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- User Badges -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-yellow-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">User Badges</h3>
+                    <span class="text-xs px-2 py-1 bg-yellow-600/20 text-yellow-400 rounded-full">Auth Required</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">View badges earned by the authenticated user.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/user-badges/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/user-badges/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-blue-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Leaderboard</h3>
+                    <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">Public</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Public leaderboard ranked by points.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/leaderboard/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/leaderboard/')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-blue-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Search</h3>
+                    <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">Public</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Search modules by title, description, or category.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/search/?q=</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-blue-600/20 text-blue-300 rounded">GET</span>
+                </div>
+                <button @click="tryEndpoint('/api/v1/search/?q=django')"
+                        class="w-full mt-1 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-sm text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Try it →
+                </button>
+            </div>
+
+            <!-- Execute -->
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 hover:border-purple-500/50 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-lg font-semibold text-white">Execute</h3>
+                    <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">Public</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Execute Python code snippets in a sandboxed environment.</p>
+                <code class="text-xs text-blue-400 font-mono block mb-3">/api/v1/execute/</code>
+                <div class="flex flex-wrap gap-1 mb-3">
+                    <span class="text-xs px-2 py-0.5 bg-green-600/20 text-green-300 rounded">POST</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1 italic">POST-only endpoint — use Swagger UI to test.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Try It Response Panel -->
+    <section x-show="showResponse" x-cloak class="mb-10" aria-label="API response">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3 bg-gray-750 border-b border-gray-700">
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-semibold text-white">Response</span>
+                    <code class="text-xs text-gray-400 font-mono" x-text="activeEndpoint"></code>
+                    <span x-show="responseStatus"
+                          class="text-xs px-2 py-0.5 rounded"
+                          :class="responseStatus >= 200 && responseStatus < 300 ? 'bg-green-600/20 text-green-400' : 'bg-red-600/20 text-red-400'"
+                          x-text="responseStatus"></span>
+                </div>
+                <button @click="showResponse = false"
+                        class="text-gray-400 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-1"
+                        aria-label="Close response panel">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5">
+                <div x-show="loading" class="flex items-center gap-2 text-gray-400">
+                    <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span class="text-sm">Fetching...</span>
+                </div>
+                <pre x-show="!loading"
+                     class="text-sm text-gray-300 font-mono whitespace-pre-wrap overflow-x-auto max-h-96 overflow-y-auto"
+                     x-text="responseBody"></pre>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function apiExplorer() {
+    return {
+        showResponse: false,
+        loading: false,
+        activeEndpoint: '',
+        responseBody: '',
+        responseStatus: null,
+
+        async tryEndpoint(url) {
+            this.showResponse = true;
+            this.loading = true;
+            this.activeEndpoint = url;
+            this.responseBody = '';
+            this.responseStatus = null;
+
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                });
+                this.responseStatus = response.status;
+                const text = await response.text();
+                try {
+                    const data = JSON.parse(text);
+                    this.responseBody = JSON.stringify(data, null, 2);
+                } catch (_) {
+                    this.responseBody = text;
+                }
+            } catch (err) {
+                this.responseBody = err.name === 'TypeError'
+                    ? 'Network error — the server may be unreachable. Check your connection and try again.'
+                    : 'Error: ' + err.message;
+                this.responseStatus = null;
+            } finally {
+                this.loading = false;
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

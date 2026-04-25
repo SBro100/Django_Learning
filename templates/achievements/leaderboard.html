@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - Django Learning Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-bold">Leaderboard</h1>
+            <p class="text-gray-400 mt-1">{{ total_learners }} learner{{ total_learners|pluralize }} ranked</p>
+        </div>
+        <a href="{% url 'achievements:achievements' %}"
+           class="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Achievements
+        </a>
+    </div>
+
+    {% if entries %}
+    <!-- Desktop table (hidden on small screens) -->
+    <div class="hidden md:block bg-gray-800 rounded-xl overflow-hidden">
+        <table class="w-full text-left">
+            <caption class="sr-only">Leaderboard rankings showing learner name, points, modules completed, and last active date</caption>
+            <thead>
+                <tr class="border-b border-gray-700 text-gray-400 text-sm">
+                    <th scope="col" class="px-6 py-4 font-medium">Rank</th>
+                    <th scope="col" class="px-6 py-4 font-medium">Learner</th>
+                    <th scope="col" class="px-6 py-4 font-medium text-right">Points</th>
+                    <th scope="col" class="px-6 py-4 font-medium text-right">Modules</th>
+                    <th scope="col" class="px-6 py-4 font-medium text-right">Last Active</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr class="border-b border-gray-700/50 transition-colors
+                    {% if current_user_entry and entry.user_id == current_user_entry.user_id %}
+                        bg-blue-900/30 border-l-4 border-l-blue-500
+                    {% elif entry.rank == 1 %}
+                        bg-yellow-900/10
+                    {% elif entry.rank == 2 %}
+                        bg-gray-700/20
+                    {% elif entry.rank == 3 %}
+                        bg-orange-900/10
+                    {% else %}
+                        hover:bg-gray-700/30
+                    {% endif %}">
+                    <td class="px-6 py-4 font-semibold text-lg">
+                        {% if entry.rank == 1 %}🥇
+                        {% elif entry.rank == 2 %}🥈
+                        {% elif entry.rank == 3 %}🥉
+                        {% else %}{{ entry.rank }}
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 font-medium text-white">
+                        {{ entry.user.username }}
+                        {% if current_user_entry and entry.user_id == current_user_entry.user_id %}
+                            <span class="ml-2 text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">You</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right text-yellow-400 font-medium">⭐ {{ entry.total_points }}</td>
+                    <td class="px-6 py-4 text-right text-gray-300">{{ entry.modules_completed }}</td>
+                    <td class="px-6 py-4 text-right text-gray-400 text-sm">{{ entry.last_updated|date:"M j, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile cards (hidden on md+) -->
+    <div class="md:hidden space-y-3">
+        {% for entry in entries %}
+        <div class="bg-gray-800 rounded-xl p-4
+            {% if current_user_entry and entry.user_id == current_user_entry.user_id %}
+                border-2 border-blue-500
+            {% elif entry.rank == 1 %}
+                border border-yellow-500/40
+            {% elif entry.rank == 2 %}
+                border border-gray-500/40
+            {% elif entry.rank == 3 %}
+                border border-orange-500/40
+            {% else %}
+                border border-gray-700
+            {% endif %}">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl font-bold w-8 text-center">
+                        {% if entry.rank == 1 %}🥇
+                        {% elif entry.rank == 2 %}🥈
+                        {% elif entry.rank == 3 %}🥉
+                        {% else %}{{ entry.rank }}
+                        {% endif %}
+                    </span>
+                    <div>
+                        <p class="font-medium text-white">
+                            {{ entry.user.username }}
+                            {% if current_user_entry and entry.user_id == current_user_entry.user_id %}
+                                <span class="ml-1 text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">You</span>
+                            {% endif %}
+                        </p>
+                        <p class="text-xs text-gray-400">{{ entry.last_updated|date:"M j, Y" }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-yellow-400 font-medium">⭐ {{ entry.total_points }}</p>
+                    <p class="text-xs text-gray-400">{{ entry.modules_completed }} module{{ entry.modules_completed|pluralize }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Current user outside top 50 -->
+    {% if current_user_entry and current_user_entry.rank > 50 %}
+    <div class="mt-6 bg-gray-800 rounded-xl p-5 border-2 border-blue-500">
+        <p class="text-sm text-gray-400 mb-2">Your Ranking</p>
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-xl font-bold">{{ current_user_entry.rank }}</span>
+                <span class="font-medium text-white">
+                    {{ current_user_entry.user.username }}
+                    <span class="ml-1 text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">You</span>
+                </span>
+            </div>
+            <div class="text-right">
+                <p class="text-yellow-400 font-medium">⭐ {{ current_user_entry.total_points }}</p>
+                <p class="text-xs text-gray-400">{{ current_user_entry.modules_completed }} module{{ current_user_entry.modules_completed|pluralize }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="text-center py-16">
+        <div class="text-5xl mb-4" aria-hidden="true">🏆</div>
+        <p class="text-gray-400 font-medium">No learners on the leaderboard yet.</p>
+        <p class="text-gray-500 text-sm mt-1">Complete modules and earn badges to climb the ranks.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

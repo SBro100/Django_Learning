@@ -1,0 +1,43 @@
+{% comment %}
+Progress bar component showing completion percentage with color coding.
+Usage: {% include 'components/progress_bar.html' with percentage=65 label="Overall Progress" %}
+
+Color coding:
+  - Red:    < 25%
+  - Yellow: < 50%
+  - Blue:   < 75%
+  - Green:  >= 75%
+{% endcomment %}
+{% with pct=percentage|default:0 %}
+<div class="w-full">
+    {% if label %}
+    <div class="flex items-center justify-between mb-1.5">
+        <span class="text-sm font-medium text-gray-300">{{ label }}</span>
+        <span class="text-sm font-medium
+            {% if pct < 25 %}text-red-400
+            {% elif pct < 50 %}text-yellow-400
+            {% elif pct < 75 %}text-blue-400
+            {% else %}text-green-400{% endif %}">
+            {{ pct }}%
+        </span>
+    </div>
+    {% endif %}
+    <div class="w-full h-2.5 bg-gray-700 rounded-full overflow-hidden"
+         role="progressbar"
+         aria-valuenow="{{ pct }}"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         {% if label %}aria-label="{{ label }}: {{ pct }}% complete"{% else %}aria-label="{{ pct }}% complete"{% endif %}>
+        <div class="h-full rounded-full transition-all duration-500 ease-out
+            {% if pct < 25 %}bg-red-500
+            {% elif pct < 50 %}bg-yellow-500
+            {% elif pct < 75 %}bg-blue-500
+            {% else %}bg-green-500{% endif %}"
+             style="width: {{ pct }}%">
+        </div>
+    </div>
+    {% if not label %}
+    <span class="sr-only">{{ pct }}% complete</span>
+    {% endif %}
+</div>
+{% endwith %}

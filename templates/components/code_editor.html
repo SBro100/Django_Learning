@@ -1,0 +1,237 @@
+{% comment %}
+Interactive code editor component with run/reset, output panel, line numbers,
+keyboard shortcuts, syntax highlighting, and execution time display.
+Usage: {% include 'components/code_editor.html' with initial_code="print('hello')" %}
+{% endcomment %}
+<div x-data="{
+        editorId: 'editor-' + Math.random().toString(36).substring(2, 9),
+        code: `{{ initial_code|default:'# Write your Python code here\nprint(&quot;Hello, Django!&quot;)' }}`,
+        initialCode: `{{ initial_code|default:'# Write your Python code here\nprint(&quot;Hello, Django!&quot;)' }}`,
+        output: '',
+        success: true,
+        running: false,
+        showOutput: false,
+        executionTime: null,
+        outputCopied: false,
+
+        get lineCount() {
+            return this.code.split('\n').length;
+        },
+
+        get charCount() {
+            return this.code.length;
+        },
+
+        get lineNumbers() {
+            const count = this.code.split('\n').length;
+            return Array.from({ length: count }, (_, i) => i + 1);
+        },
+
+        async runCode() {
+            this.running = true;
+            this.output = '';
+            this.showOutput = true;
+            this.executionTime = null;
+            this.outputCopied = false;
+
+            try {
+                const csrfToken = document.querySelector('meta[name=csrf-token]')?.content || '';
+                const response = await fetch('/api/v1/execute/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ code: this.code })
+                });
+
+                const data = await response.json();
+                this.output = data.output || data.error || 'No output';
+                this.success = data.success;
+                if (data.execution_time !== undefined) {
+                    this.executionTime = data.execution_time;
+                }
+            } catch (error) {
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    this.output = 'Network error — check your connection and try again.';
+                } else {
+                    this.output = 'Error: ' + error.message;
+                }
+                this.success = false;
+            } finally {
+                this.running = false;
+            }
+        },
+
+        resetCode() {
+            this.code = this.initialCode;
+            this.output = '';
+            this.showOutput = false;
+            this.executionTime = null;
+        },
+
+        copyOutput() {
+            navigator.clipboard.writeText(this.output).then(() => {
+                this.outputCopied = true;
+                setTimeout(() => this.outputCopied = false, 2000);
+            });
+        },
+
+        handleKeydown(event) {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                this.runCode();
+            }
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                const textarea = event.target;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                this.code = this.code.substring(0, start) + '    ' + this.code.substring(end);
+                this.$nextTick(() => {
+                    textarea.selectionStart = textarea.selectionEnd = start + 4;
+                });
+            }
+        },
+
+        syncScroll(event) {
+            const lineNums = this.$refs.lineNumbers;
+            if (lineNums) {
+                lineNums.scrollTop = event.target.scrollTop;
+            }
+        }
+     }"
+     class="bg-gray-800 rounded-lg overflow-hidden border border-gray-700"
+     role="region"
+     aria-label="Interactive code editor">
+
+    <!-- Editor Header -->
+    <div class="flex items-center justify-between px-4 py-2 bg-gray-950 border-b border-gray-700">
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-400 font-mono">Python</span>
+            <span class="text-xs text-gray-600" x-text="lineCount + ' lines · ' + charCount + ' chars'" aria-label="Editor statistics"></span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="hidden sm:inline text-xs text-gray-600" :id="editorId + '-hint'" aria-hidden="true">Ctrl+Enter to run</span>
+            <button @click="resetCode()"
+                    class="px-3 py-1 text-sm text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700
+                           rounded transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    aria-label="Reset code to initial state">
+                Reset
+            </button>
+            <button @click="runCode()"
+                    :disabled="running"
+                    class="px-4 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium
+                           transition-colors disabled:opacity-50 disabled:cursor-not-allowed
+                           focus:outline-none focus:ring-2 focus:ring-green-500"
+                    aria-label="Run code">
+                <span x-show="!running" class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    </svg>
+                    Run
+                </span>
+                <span x-show="running" x-cloak class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Running&hellip;
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Code Input with Line Numbers -->
+    <div class="relative flex">
+        <!-- Line numbers gutter -->
+        <div x-ref="lineNumbers"
+             class="flex-shrink-0 py-4 pl-3 pr-2 bg-gray-900/50 text-right select-none overflow-hidden border-r border-gray-700/50"
+             style="min-width: 3rem;"
+             aria-hidden="true">
+            <template x-for="num in lineNumbers" :key="num">
+                <div class="font-mono text-xs leading-relaxed text-gray-600" x-text="num"></div>
+            </template>
+        </div>
+        <!-- Textarea -->
+        <div class="flex-1 relative">
+            <label :for="editorId" class="sr-only">Code editor - press Ctrl+Enter to run</label>
+            <textarea x-model="code"
+                      @keydown="handleKeydown($event)"
+                      @scroll="syncScroll($event)"
+                      :id="editorId"
+                      :aria-describedby="editorId + '-hint'"
+                      class="w-full h-64 py-4 px-4 bg-transparent font-mono text-sm text-gray-100 resize-none
+                             focus:outline-none placeholder-gray-600 leading-relaxed"
+                      spellcheck="false"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      aria-label="Code input area. Press Ctrl+Enter or Cmd+Enter to run code."
+                      placeholder="Write your Python code here..."></textarea>
+        </div>
+    </div>
+
+    <!-- Output Panel -->
+    <div x-show="showOutput" x-cloak class="border-t border-gray-700">
+        <div class="px-4 py-2 bg-gray-950 text-sm text-gray-400 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span>Output</span>
+                <span x-show="executionTime !== null" x-cloak
+                      class="text-xs text-gray-500 font-mono"
+                      x-text="'(' + executionTime.toFixed(3) + 's)'"
+                      aria-label="Execution time"></span>
+                <span x-show="!running && output"
+                      class="text-xs px-1.5 py-0.5 rounded"
+                      :class="success ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'"
+                      x-text="success ? 'Success' : 'Error'"
+                      role="status"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Copy output button -->
+                <button x-show="!running && output" x-cloak
+                        @click="copyOutput()"
+                        class="flex items-center gap-1 px-2 py-1 text-xs text-gray-500 hover:text-white
+                               bg-gray-800 hover:bg-gray-700 rounded transition-colors
+                               focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        :aria-label="outputCopied ? 'Output copied' : 'Copy output'">
+                    <svg x-show="!outputCopied" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <svg x-show="outputCopied" x-cloak class="w-3 h-3 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span x-text="outputCopied ? 'Copied!' : 'Copy'" aria-live="polite"></span>
+                </button>
+                <!-- Close output button -->
+                <button @click="showOutput = false; output = ''; executionTime = null;"
+                        class="text-gray-500 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-0.5"
+                        aria-label="Close output panel">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <!-- Loading state -->
+        <div x-show="running" class="p-4 flex items-center gap-2 text-gray-400 text-sm">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Executing code&hellip;
+        </div>
+        <!-- Result with syntax highlighting for output -->
+        <div x-show="!running && output" x-cloak class="relative">
+            <pre class="p-4 text-sm font-mono overflow-x-auto max-h-48 overflow-y-auto"
+                 :class="success ? 'text-green-400' : 'text-red-400'"
+                 x-text="output"
+                 role="status"
+                 aria-live="polite"></pre>
+        </div>
+    </div>
+</div>

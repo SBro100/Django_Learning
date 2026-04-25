@@ -1,0 +1,109 @@
+{% load static %}
+<nav class="bg-gray-800 border-b border-gray-700" role="navigation" aria-label="Main navigation" x-data="{ mobileOpen: false }">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+            <!-- Logo -->
+            <a href="{% url 'core:home' %}" class="flex items-center gap-2 text-xl font-bold text-white" aria-label="Django Learning Dashboard home">
+                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                     aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <span>Django Learning</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-6" role="menubar">
+                {% with request.resolver_match.url_name as current_url %}
+                <a href="{% url 'core:home' %}"
+                   role="menuitem"
+                   class="px-3 py-2 rounded-md text-sm font-medium transition-colors {% if current_url == 'home' and not request.GET.difficulty and not request.GET.category %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if current_url == 'home' and not request.GET.difficulty and not request.GET.category %}aria-current="page"{% endif %}>
+                    Home
+                </a>
+                <a href="{% url 'core:home' %}"
+                   role="menuitem"
+                   class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-300 hover:bg-gray-700 hover:text-white">
+                    Modules
+                </a>
+                <a href="{% url 'progress:overview' %}"
+                   role="menuitem"
+                   class="px-3 py-2 rounded-md text-sm font-medium transition-colors {% if current_url == 'overview' and request.resolver_match.namespace == 'progress' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if current_url == 'overview' and request.resolver_match.namespace == 'progress' %}aria-current="page"{% endif %}>
+                    Progress
+                </a>
+                <a href="{% url 'achievements:achievements' %}"
+                   role="menuitem"
+                   class="px-3 py-2 rounded-md text-sm font-medium transition-colors {% if request.resolver_match.namespace == 'achievements' and current_url == 'achievements' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if request.resolver_match.namespace == 'achievements' and current_url == 'achievements' %}aria-current="page"{% endif %}>
+                    Achievements
+                </a>
+                <a href="{% url 'api-explorer' %}"
+                   role="menuitem"
+                   class="px-3 py-2 rounded-md text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'api-explorer' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if request.resolver_match.url_name == 'api-explorer' %}aria-current="page"{% endif %}>
+                    API
+                </a>
+                {% endwith %}
+            </div>
+
+            <!-- Mobile menu button -->
+            <button @click="mobileOpen = !mobileOpen"
+                    class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-colors"
+                    :aria-expanded="mobileOpen.toString()"
+                    aria-controls="mobile-menu"
+                    aria-label="Toggle navigation menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path x-show="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 6h16M4 12h16M4 18h16"/>
+                    <path x-show="mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div x-show="mobileOpen"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-1"
+             id="mobile-menu"
+             class="md:hidden pb-4 space-y-1"
+             role="menu">
+            {% with request.resolver_match.url_name as current_url %}
+            <a href="{% url 'core:home' %}"
+               role="menuitem"
+               class="block px-3 py-2 rounded-md text-base font-medium transition-colors {% if current_url == 'home' and not request.GET.difficulty and not request.GET.category %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+               {% if current_url == 'home' and not request.GET.difficulty and not request.GET.category %}aria-current="page"{% endif %}>
+                Home
+            </a>
+            <a href="{% url 'core:home' %}"
+               role="menuitem"
+               class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:bg-gray-700 hover:text-white transition-colors">
+                Modules
+            </a>
+            <a href="{% url 'progress:overview' %}"
+               role="menuitem"
+               class="block px-3 py-2 rounded-md text-base font-medium transition-colors {% if current_url == 'overview' and request.resolver_match.namespace == 'progress' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+               {% if current_url == 'overview' and request.resolver_match.namespace == 'progress' %}aria-current="page"{% endif %}>
+                Progress
+            </a>
+            <a href="{% url 'achievements:achievements' %}"
+               role="menuitem"
+               class="block px-3 py-2 rounded-md text-base font-medium transition-colors {% if request.resolver_match.namespace == 'achievements' and current_url == 'achievements' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+               {% if request.resolver_match.namespace == 'achievements' and current_url == 'achievements' %}aria-current="page"{% endif %}>
+                Achievements
+            </a>
+            <a href="{% url 'api-explorer' %}"
+               role="menuitem"
+               class="block px-3 py-2 rounded-md text-base font-medium {% if request.resolver_match.url_name == 'api-explorer' %}bg-gray-900 text-white{% else %}text-gray-300 hover:bg-gray-700 hover:text-white{% endif %} transition-colors"
+               {% if request.resolver_match.url_name == 'api-explorer' %}aria-current="page"{% endif %}>
+                API
+            </a>
+            {% endwith %}
+        </div>
+    </div>
+</nav>

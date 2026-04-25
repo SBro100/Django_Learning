@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Django Learning Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Hero Section -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4">Learn Django by Doing</h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+            Interactive modules from beginner to advanced. Explore models, views,
+            templates, APIs, and more with hands-on demos.
+        </p>
+        <p class="text-gray-400 text-sm mt-2">
+            {{ total_module_count }} module{{ total_module_count|pluralize }} available
+        </p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-6">
+        <form method="get" action="{% url 'core:home' %}" role="search" aria-label="Search modules" class="relative">
+            <!-- Preserve active filters when searching -->
+            {% if current_difficulty %}
+            <input type="hidden" name="difficulty" value="{{ current_difficulty }}">
+            {% endif %}
+            {% if current_category %}
+            <input type="hidden" name="category" value="{{ current_category }}">
+            {% endif %}
+
+            <label for="search-input" class="sr-only">Search modules</label>
+            <div class="relative">
+                <!-- Search icon -->
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none"
+                     stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input id="search-input"
+                       type="search"
+                       name="q"
+                       value="{{ search_query }}"
+                       placeholder="Search modules by title or description..."
+                       class="w-full pl-12 pr-24 py-3 bg-gray-800 border border-gray-700 rounded-lg
+                              text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500
+                              focus:ring-1 focus:ring-blue-500 transition-colors">
+                {% if search_query %}
+                <!-- Clear search button -->
+                <a href="{% url 'core:home' %}{% if current_difficulty %}?difficulty={{ current_difficulty }}{% endif %}{% if current_category %}{% if current_difficulty %}&{% else %}?{% endif %}category={{ current_category }}{% endif %}"
+                   class="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors px-2 py-1 text-sm"
+                   aria-label="Clear search">
+                    Clear
+                </a>
+                {% endif %}
+                <button type="submit"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Filter Row -->
+    <div class="mb-6 space-y-4">
+        <!-- Difficulty Filter Pills -->
+        <div role="group" aria-label="Filter by difficulty">
+            <span class="text-sm text-gray-400 mr-3">Difficulty:</span>
+            <div class="inline-flex flex-wrap gap-2">
+                {% with base_url="core:home" %}
+                <!-- All pill -->
+                <a href="{% url base_url %}{% if current_category %}?category={{ current_category }}{% endif %}{% if search_query %}{% if current_category %}&{% else %}?{% endif %}q={{ search_query }}{% endif %}"
+                   class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
+                          {% if not current_difficulty %}bg-blue-600 text-white{% else %}bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if not current_difficulty %}aria-current="true"{% endif %}>
+                    All
+                </a>
+                {% for value, label in difficulty_choices %}
+                <a href="{% url base_url %}?difficulty={{ value }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+                   class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
+                          {% if current_difficulty == value %}
+                              {% if value == 'beginner' %}bg-green-500/20 text-green-400 ring-1 ring-green-500/50
+                              {% elif value == 'intermediate' %}bg-yellow-500/20 text-yellow-400 ring-1 ring-yellow-500/50
+                              {% else %}bg-red-500/20 text-red-400 ring-1 ring-red-500/50{% endif %}
+                          {% else %}bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if current_difficulty == value %}aria-current="true"{% endif %}>
+                    {{ label }}
+                </a>
+                {% endfor %}
+                {% endwith %}
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        {% if categories %}
+        <div role="group" aria-label="Filter by category">
+            <span class="text-sm text-gray-400 mr-3">Category:</span>
+            <div class="inline-flex flex-wrap gap-2">
+                <!-- All categories pill -->
+                <a href="{% url 'core:home' %}{% if current_difficulty %}?difficulty={{ current_difficulty }}{% endif %}{% if search_query %}{% if current_difficulty %}&{% else %}?{% endif %}q={{ search_query }}{% endif %}"
+                   class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
+                          {% if not current_category %}bg-blue-600 text-white{% else %}bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if not current_category %}aria-current="true"{% endif %}>
+                    All
+                </a>
+                {% for cat in categories %}
+                <a href="{% url 'core:home' %}?category={{ cat.slug }}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+                   class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
+                          {% if current_category == cat.slug %}bg-purple-500/20 text-purple-400 ring-1 ring-purple-500/50
+                          {% else %}bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white{% endif %}"
+                   {% if current_category == cat.slug %}aria-current="true"{% endif %}>
+                    {{ cat.name }}
+                    <span class="ml-1 text-xs opacity-70">({{ cat.module_count }})</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Active Filters Display -->
+    {% if has_active_filters %}
+    <div class="mb-6 flex flex-wrap items-center gap-2" aria-label="Active filters">
+        <span class="text-sm text-gray-400">Active filters:</span>
+        {% if current_difficulty %}
+        <span class="inline-flex items-center gap-1 px-3 py-1 bg-gray-800 rounded-full text-sm text-gray-300">
+            Difficulty: {{ current_difficulty|title }}
+            <a href="{% url 'core:home' %}{% if current_category %}?category={{ current_category }}{% endif %}{% if search_query %}{% if current_category %}&{% else %}?{% endif %}q={{ search_query }}{% endif %}"
+               class="ml-1 text-gray-500 hover:text-white transition-colors"
+               aria-label="Remove difficulty filter">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </a>
+        </span>
+        {% endif %}
+        {% if current_category %}
+        <span class="inline-flex items-center gap-1 px-3 py-1 bg-gray-800 rounded-full text-sm text-gray-300">
+            Category: {{ current_category }}
+            <a href="{% url 'core:home' %}{% if current_difficulty %}?difficulty={{ current_difficulty }}{% endif %}{% if search_query %}{% if current_difficulty %}&{% else %}?{% endif %}q={{ search_query }}{% endif %}"
+               class="ml-1 text-gray-500 hover:text-white transition-colors"
+               aria-label="Remove category filter">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </a>
+        </span>
+        {% endif %}
+        {% if search_query %}
+        <span class="inline-flex items-center gap-1 px-3 py-1 bg-gray-800 rounded-full text-sm text-gray-300">
+            Search: "{{ search_query }}"
+            <a href="{% url 'core:home' %}{% if current_difficulty %}?difficulty={{ current_difficulty }}{% endif %}{% if current_category %}{% if current_difficulty %}&{% else %}?{% endif %}category={{ current_category }}{% endif %}"
+               class="ml-1 text-gray-500 hover:text-white transition-colors"
+               aria-label="Remove search filter">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </a>
+        </span>
+        {% endif %}
+        <a href="{% url 'core:home' %}"
+           class="text-sm text-blue-400 hover:text-blue-300 transition-colors ml-2">
+            Clear all
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Search Results Count -->
+    {% if search_query %}
+    <div class="mb-6">
+        <p class="text-gray-400 text-sm">
+            Found <span class="text-white font-medium">{{ result_count }}</span>
+            result{{ result_count|pluralize }} for
+            "<span class="text-blue-400">{{ search_query }}</span>"
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Module Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list" aria-label="Learning modules">
+        {% for module in modules %}
+        <div role="listitem" class="animate-card-enter">
+            {% include 'components/module_card.html' with module=module %}
+        </div>
+        {% empty %}
+        <!-- Empty State -->
+        <div class="col-span-full text-center py-16" role="status">
+            <svg class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-lg text-gray-400 font-medium">No modules found</p>
+            {% if search_query %}
+            <p class="text-gray-400 mt-2">No results for "<span class="text-gray-300">{{ search_query }}</span>". Try a different search term.</p>
+            {% elif has_active_filters %}
+            <p class="text-gray-400 mt-2">No modules match the selected filters.</p>
+            {% else %}
+            <p class="text-gray-400 mt-2">Modules will appear here once they are published.</p>
+            {% endif %}
+            {% if has_active_filters %}
+            <a href="{% url 'core:home' %}"
+               class="inline-block mt-4 px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Clear all filters
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
